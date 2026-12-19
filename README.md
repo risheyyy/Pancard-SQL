@@ -1,5 +1,13 @@
 # PAN Number Validation Project (SQL)
 
+![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)
+![MySQL Workbench](https://img.shields.io/badge/MySQL%20Workbench-26.10-00758F?logo=mysql&logoColor=white)
+![DBeaver](https://img.shields.io/badge/DBeaver-Import%2FExport-372923?logo=dbeaver&logoColor=white)
+![SQL](https://img.shields.io/badge/Language-SQL-orange)
+![Regex](https://img.shields.io/badge/Technique-Regex%20Validation-blueviolet)
+![CSV](https://img.shields.io/badge/Data-CSV-success)
+![GitHub](https://img.shields.io/badge/Docs-GitHub%20Markdown-181717?logo=github&logoColor=white)
+
 Cleaning and validating a dataset of Indian Permanent Account Numbers (PAN) using **MySQL**, with step-by-step instructions for **MySQL Workbench**, **DBeaver** and the **mysql command line**.
 
 > **Why three tools?** Recent MySQL Workbench releases (26.x) no longer ship the old Table Data Import/Export wizards. This guide shows how to import and export your data with plain SQL in Workbench, with DBeaver's built-in wizards, or with the `mysql` CLI.
@@ -10,7 +18,7 @@ Cleaning and validating a dataset of Indian Permanent Account Numbers (PAN) usin
 1. [Objective](#objective)
 2. [Dataset](#dataset)
 3. [Validation Rules](#validation-rules)
-4. [Tools and Requirements](#tools-and-requirements)
+4. [Tools Used](#tools-used)
 5. [Step 1: Import the CSV](#step-1-import-the-csv)
 6. [Step 2: Profile the Raw Data](#step-2-profile-the-raw-data)
 7. [Step 3: Clean the Data](#step-3-clean-the-data)
@@ -56,9 +64,22 @@ A valid PAN follows the format `AAAAA1234A`:
 
 Anything incomplete, mis-formatted, or containing non-alphanumeric characters is **Invalid**.
 
-## Tools and Requirements
-- **MySQL 8.0+** (the script uses `REGEXP_LIKE` and `REGEXP_REPLACE`)
-- One of: MySQL Workbench, DBeaver, or the `mysql` CLI
+## Tools Used
+
+| Tool | Version | Used for |
+|---|---|---|
+| ![MySQL](https://img.shields.io/badge/-MySQL-4479A1?logo=mysql&logoColor=white) | Community Server 8.0+ | Database engine: storing, cleaning and validating the data |
+| ![MySQL Workbench](https://img.shields.io/badge/-MySQL%20Workbench-00758F?logo=mysql&logoColor=white) | 26.10 | Writing and running the SQL, viewing results, exporting result sets |
+| ![DBeaver](https://img.shields.io/badge/-DBeaver-372923?logo=dbeaver&logoColor=white) | Any recent | Import and export wizards (alternative to Workbench) |
+| ![Terminal](https://img.shields.io/badge/-mysql%20CLI-black?logo=gnubash&logoColor=white) | Bundled with MySQL | `LOAD DATA LOCAL INFILE` import and command-line export |
+| ![SQL](https://img.shields.io/badge/-SQL-orange) | MySQL dialect | `CREATE TABLE AS`, views, `CASE`, aggregates |
+| ![Regex](https://img.shields.io/badge/-Regex-blueviolet) | MySQL 8 (ICU) | `REGEXP_REPLACE` for cleaning and `REGEXP_LIKE` for format validation |
+| ![CSV](https://img.shields.io/badge/-CSV-success) | Plain text | Input dataset and cleaned output |
+| ![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white) | n/a | Hosting the project and this README |
+
+**SQL features used:** `DISTINCT`, `REGEXP_REPLACE`, `REGEXP_LIKE`, `UPPER`, `SUBSTRING`, `LEFT`, `INSTR`, `CASE WHEN`, `SUM`/`COUNT`, subqueries, views, `GROUP BY`.
+
+**Requirement:** MySQL **8.0 or later** (the regex functions do not exist in 5.7).
 
 ---
 
@@ -270,12 +291,13 @@ mysql -u root -p -B -e "SELECT pan_number, status FROM pan_project.pan_final" \
 | Metric | Count |
 |---|---|
 | Total records processed | 10,000 |
-| Missing / blank records | 49 |
+| Missing / blank records | 160 |
+| Duplicates removed | 688 |
 | Unique PANs after cleaning | 9,152 |
 | **Valid PANs** | **5,626** |
 | **Invalid PANs** | **3,526** |
 
-`Valid + Invalid = 9,152` (the cleaned, de-duplicated rows).
+`10,000 - 160 missing - 688 duplicates = 9,152`, and `Valid + Invalid = 5,626 + 3,526 = 9,152`.
 
 Example classification:
 
@@ -287,7 +309,6 @@ Example classification:
 | `YCYTU7302Q.` | Invalid PAN | Trailing special character |
 | `N/A` | Invalid PAN | Placeholder, wrong length |
 
-Exact counts may differ slightly from yours depending on how blank lines were imported.
 
 ## Troubleshooting
 
@@ -320,7 +341,7 @@ All files sit together in the repository root:
 | `raw_pancard.csv` | Input data with 10,000 messy rows (one column: `Pan_Numbers`) |
 | `pan_validation.sql` | All the SQL from Steps 1-6 in one runnable script |
 | `pancard_cleaned.csv` | Cleaned, de-duplicated PANs with two columns: `pan_number` and `status` |
-| `sql_outputs.pdf` | Evidence of the results (counts, samples, summary report) |
+| `sql_outputs.pdf` | Workflow and screenshots of every step: counts, samples, summary report |
 | `problem_statement.pdf` | The original task and validation rules |
 
 ## Key Learnings
